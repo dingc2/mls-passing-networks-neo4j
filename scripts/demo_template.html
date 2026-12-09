@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MLS passing networks · In-class demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f1;color:#18372e;font:18px/1.48 "Avenir Next",Arial,sans-serif}
+header,footer{background:#133e33;color:#fff;padding:12px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{font-weight:650} header span{font-weight:400;color:#cee4d8}main{max-width:1380px;margin:auto;padding:clamp(22px,4vw,54px) 5vw 110px}
+h1{font:500 clamp(32px,4.1vw,62px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:12px 0 20px;max-width:1100px}
+h2{font-size:20px;margin:24px 0 10px}.eyebrow{font-size:15px;font-weight:700;color:#366b54;margin:0}.lead{font-size:clamp(20px,2vw,28px);max-width:1050px}.note,small,figcaption{color:#496256}small{font-size:14px;margin-left:10px;font-weight:500}
+pre{font:clamp(15px,1.38vw,20px)/1.52 "SFMono-Regular",Consolas,monospace;color:#e1f3df;background:#14382f;border-radius:8px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere}code{font:inherit}
+.table-scroll{max-height:52vh;overflow:auto;border:1px solid #bfd0c4;border-radius:6px;background:white}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:clamp(15px,1.45vw,20px);font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#dce8de;color:#173c2f;font-size:.87em}tbody tr:nth-child(even){background:#f3f6f0}
+footer{position:fixed;bottom:0;left:0;right:0;border-top:3px solid #91b6a1}button,select{font:inherit;border-radius:5px;padding:7px 14px}button{cursor:pointer;border:1px solid #9cb7aa;color:white;background:transparent}button:disabled{opacity:.4;cursor:default}#next{background:#e9f2cd;color:#18372e;border-color:#e9f2cd}a{color:#165741}figure{margin:0}svg{width:100%;display:block;margin-top:8px}.pass{stroke:#ffe383;fill:#ffe383;stroke-width:1}.split{display:grid;grid-template-columns:3fr 2fr;gap:24px}.split select,figcaption{font-size:14px}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #df9d43;outline-offset:3px}
+.model-flow{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:26px 0}.model-flow strong{border:2px solid #366b54;border-radius:12px;background:#e5eee1;padding:12px 20px;font-size:clamp(18px,2vw,28px)}.model-flow small{display:block;margin:0}.model-flow b{font-family:monospace}
+@media(max-width:800px){.split{grid-template-columns:1fr}header span{display:none}button{font-size:15px}small{display:block;margin:0}pre{padding:12px}}
+</style></head><body><header>MLS passing networks <span>Inter Miami 0–0 Nashville SC · August 2023</span></header><main><!--PAGES--></main>
+<footer><button id="prev">← Back</button><span id="position" aria-live="polite"></span><button id="next">Next →</button></footer>
+<script>
+const pages = [...document.querySelectorAll('main section')];
+const prev = document.querySelector('#prev'), next = document.querySelector('#next');
+let index;
+function render() {
+  const requested = Number(location.hash.slice(1));
+  index = Number.isInteger(requested) && requested >= 1 && requested <= pages.length ? requested - 1 : 0;
+  pages.forEach((page, i) => page.hidden = i !== index);
+  prev.disabled = index === 0;
+  next.disabled = index === pages.length - 1;
+  next.textContent = index === 0 ? 'Show raw event →' : index === 1 ? 'Show graph model →' : index === 2 ? 'First question →' : index % 2 === 1 && !next.disabled ? 'Show output →' : index === pages.length - 2 ? 'Wrap up →' : 'Next question →';
+  if (next.disabled) next.textContent = 'Finished';
+  document.querySelector('#position').textContent = (index + 1) + ' / ' + pages.length;
+  window.scrollTo(0, 0);
+}
+function move(by) {
+  const target = index + by;
+  if (target >= 0 && target < pages.length) location.hash = target + 1;
+}
+prev.onclick = () => move(-1);
+next.onclick = () => move(1);
+window.addEventListener('hashchange', render);
+window.addEventListener('keydown', e => {
+  if (e.target.closest('select, input, textarea, .table-scroll') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (['ArrowRight','ArrowLeft'].includes(e.key)) { e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1); }
+});
+document.querySelector('#pass').onchange = e => {
+  document.querySelectorAll('.pass').forEach(p => p.style.opacity = e.target.value === 'all' || p.dataset.pass === e.target.value ? '1' : '.1');
+};
+render();
+</script></body></html>

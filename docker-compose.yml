@@ -1,0 +1,36 @@
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-soccer-local}
+      LOCAL_PASSWORD: ${NEO4J_PASSWORD:-soccer-local}
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - soccer_graph:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$$LOCAL_PASSWORD\" 'RETURN 1'"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+  app:
+    build: .
+    environment:
+      NEO4J_HTTP_URI: http://neo4j:7474
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-soccer-local}
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./app:/project/app:ro
+      - ./cypher:/project/cypher:ro
+      - ./results:/project/results:ro
+      - ./scripts:/project/scripts:ro
+      - ./data/raw:/project/data/raw:ro
+    depends_on:
+      neo4j:
+        condition: service_healthy
+volumes:
+  soccer_graph:
